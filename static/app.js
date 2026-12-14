@@ -32,6 +32,10 @@ function displayDate(timestamp) {
 
 const number = value => new Intl.NumberFormat().format(value ?? 0);
 const duration = minutes => `${Math.floor(minutes)}m`;
+const goldDifference = value => value == null ? '—' : `${value > 0 ? '+' : value < 0 ? '−' : ''}${number(Math.abs(value))}g`;
+const goldDifferenceTitle = minute => sample => sample == null
+  ? `Same-role comparison unavailable near ${minute} minutes.`
+  : `Compared with the enemy in the same role. Sampled at ${sample} minutes, within 45 seconds of ${minute}.`;
 
 function matchCard(match, portraits) {
   const kd = match.deaths === 0 ? `${match.kills} / 0 / ${match.assists}` : `${match.kills} / ${match.deaths} / ${match.assists}`;
@@ -51,6 +55,8 @@ function matchCard(match, portraits) {
       <div class="stat"><b>${kd}</b><span>K / D / A</span></div>
       <div class="stat"><b>${kda}</b><span>KDA ratio</span></div>
       <div class="stat"><b>${number(match.gold_earned)}</b><span>Gold earned</span></div>
+      <div class="stat" title="${escapeHtml(goldDifferenceTitle(10)(match.gold_diff_10_at))}"><b>${goldDifference(match.gold_diff_10)}</b><span>Gold vs role @10m</span></div>
+      <div class="stat" title="${escapeHtml(goldDifferenceTitle(15)(match.gold_diff_15_at))}"><b>${goldDifference(match.gold_diff_15)}</b><span>Gold vs role @15m</span></div>
       <div class="stat"><b>${match.cs_per_min}</b><span>CS / minute</span></div>
       <div class="stat"><b>${match.vision_score}</b><span>Vision score</span></div>
     </div>

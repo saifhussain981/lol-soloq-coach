@@ -4,6 +4,8 @@
 
 - Prefer the smallest clear implementation. Simplify where possible, keep code readable, and avoid unnecessary abstractions, boilerplate, or duplicate helpers.
 - Use the language and patterns already present in the project: Python/FastAPI on the backend and plain JavaScript/CSS in the frontend.
+- Keep the application entry point focused on HTTP routes and input validation. Put backend code in small modules grouped by responsibility, such as Riot/API and match-loading code under `services/` and coaching/stat analysis under `coaching/`.
+- Avoid bloating a single file. Keep responsibilities clear, and add generic folders such as `utils/` or `functions/` only when they have a clear, useful purpose.
 - Use existing dependencies and standard library features where practical. Do not add or upgrade dependencies without the user's permission; explain the need and suggest options first.
 - Inspect the relevant code before changing it. Keep documentation accurate when behavior or setup changes.
 - Do not add or run tests unless the user asks for testing or verification.
