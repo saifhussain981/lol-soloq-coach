@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rift Review · Solo/Duo Coach</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">POST-MATCH REVIEW · RANKED SOLO/DUO</p>
+      <h1>Make your next game<br><em>the better one.</em></h1>
+      <p class="intro">A calm, evidence-first look at your recent Summoner’s Rift games. No flame, just useful patterns.</p>
+    </header>
+
+    <section class="search-card" aria-labelledby="lookup-title">
+      <div>
+        <p class="eyebrow">PLAYER LOOKUP</p>
+        <h2 id="lookup-title">Review your recent games</h2>
+      </div>
+      <form id="lookup-form">
+        <label>Riot ID
+          <input id="riot-id" name="riot_id" placeholder="GameName#TAG" required autocomplete="off">
+        </label>
+        <label>Platform
+          <select id="platform" name="platform">
+            <option value="EUW1">Europe West (EUW1)</option>
+            <option value="EUN1">Europe Nordic & East (EUN1)</option>
+            <option value="NA1">North America (NA1)</option>
+            <option value="BR1">Brazil (BR1)</option>
+            <option value="LA1">Latin America North (LA1)</option>
+            <option value="LA2">Latin America South (LA2)</option>
+            <option value="KR">Korea (KR)</option>
+            <option value="JP1">Japan (JP1)</option>
+            <option value="OC1">Oceania (OC1)</option>
+            <option value="TR1">Türkiye (TR1)</option>
+          </select>
+        </label>
+        <button type="submit" id="submit-button">Find matches <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="privacy">Your API key stays on this computer. Your Riot ID is sent to Riot to look up public match data.</p>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="results" class="results" aria-live="polite"></section>
+
+    <section class="coming-soon">
+      <span class="spark">✳</span>
+      <div><strong>Next: game timeline context</strong><p>Match cards now show role, local date and time, and champion portraits. Next we can add gold difference at key timings and objective-by-objective reviews.</p></div>
+    </section>
+    <footer>RIOT DATA · PRIVATE LOCAL PROTOTYPE · QUEUE 420</footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
