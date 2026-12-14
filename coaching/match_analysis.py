@@ -168,6 +168,38 @@ def coaching_prompts(stats: dict) -> list[str]:
     return tips
 
 
+def endgame_scoreboard(info: dict, puuid: str) -> list[dict]:
+    role_order = {"TOP": 0, "JUNGLE": 1, "MIDDLE": 2, "BOTTOM": 3, "UTILITY": 4}
+    teams = []
+    for team_id, side in ((100, "Blue side"), (200, "Red side")):
+        team_players = [participant for participant in info["participants"] if participant.get("teamId") == team_id]
+        team_players.sort(key=lambda participant: role_order.get(participant_role(participant), 5))
+        team_info = next((team for team in info.get("teams", []) if team.get("teamId") == team_id), {})
+        players = []
+        for participant in team_players:
+            game_name = participant.get("riotIdGameName") or participant.get("summonerName") or "Unknown player"
+            tag_line = participant.get("riotIdTagline")
+            items = [participant.get(f"item{slot}", 0) for slot in range(7)]
+            players.append({
+                "riot_id": f"{game_name}#{tag_line}" if tag_line else game_name,
+                "champion": participant.get("championName", "Unknown"),
+                "champion_id": participant.get("championId"),
+                "role": participant_role(participant),
+                "is_player": participant.get("puuid") == puuid,
+                "kills": participant.get("kills", 0),
+                "deaths": participant.get("deaths", 0),
+                "assists": participant.get("assists", 0),
+                "cs": participant.get("totalMinionsKilled", 0) + participant.get("neutralMinionsKilled", 0),
+                "gold": participant.get("goldEarned", 0),
+                "damage": participant.get("totalDamageDealtToChampions", 0),
+                "vision": participant.get("visionScore", 0),
+                "items": items,
+            })
+        team_kills = sum(player["kills"] for player in players)
+        teams.append({"side": side, "win": team_info.get("win", False), "kills": team_kills, "players": players})
+    return teams
+
+
 def build_match_stats(match: dict, timeline: dict, puuid: str) -> dict | None:
     info = match["info"]
     participant = next((p for p in info["participants"] if p["puuid"] == puuid), None)
@@ -180,6 +212,7 @@ def build_match_stats(match: dict, timeline: dict, puuid: str) -> dict | None:
     opponent = opposing_role_player(info["participants"], participant)
     stats = {
         "match_id": match.get("metadata", {}).get("matchId"),
+        "scoreboard": endgame_scoreboard(info, puuid),
         "champion": participant.get("championName", "Unknown"),
         "champion_id": participant.get("championId"),
         "role": participant_role(participant),

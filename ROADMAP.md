@@ -9,6 +9,8 @@ This roadmap covers the next improvements to the local ranked solo/duo post-matc
 - Role-aware farm and vision prompts
 - Match-V5 timeline context, including approximate gold difference against the opposing player in the same role at 10 and 15 minutes
 - A prompt when the player dies shortly before the enemy takes a major neutral objective
+- A per-match endgame scoreboard for both teams, including champion portraits, role icons, item builds, K/D/A, CS, gold, damage, and vision score
+- Separate Review prompts and Advanced stats dropdowns, with timeline charts under Advanced stats
 - Backend modules grouped under `services/` and `coaching/`
 - Frontend modules split by lookup, match cards, charts, theme, and formatting
 
@@ -16,7 +18,7 @@ This roadmap covers the next improvements to the local ranked solo/duo post-matc
 
 - Timeline chart views are implemented for gold, champion damage, CS, and XP, with markers for major objectives.
 - Forest, Light Analyst, and Dark Studio themes are available in the UI; the selected theme is saved in the browser.
-- Current role markers are temporary letter badges. Replace them with the actual in-game role icons after finding suitable game assets.
+- League position SVGs are used for role icons in scoreboard rows and Advanced stats; they currently load from CommunityDragon and require an internet connection.
 - The 10/15 minute gold-versus-role stats are currently on match cards, but are planned for a future Advanced Info view once its contents are defined.
 - Real-match timeline and prompt review is still pending. Check the chart values and event markers on several recent matches before tuning coaching thresholds.
 
@@ -51,11 +53,11 @@ Create two or three local visual options using the same match and chart content,
 
 Compare desktop and mobile layouts. Make role, result, date, and chart units easy to scan; use color alongside labels or markers so the charts remain understandable without relying on color alone.
 
-Use the actual League role icons for Top, Jungle, Mid, ADC, and Support instead of the temporary initial badges. Prefer game assets already available to the project; ask before adding an icon package or other dependency.
+The actual League role icons are now in use for Top, Jungle, Mid, ADC, and Support. Consider hosting these assets locally if external asset availability becomes a concern; no icon package is needed.
 
 ## 4. Define an Advanced Info view
 
-Keep the standard match card focused on at-a-glance stats. Before implementing a new screen, decide which metrics belong in Advanced Info and how they should be grouped. Candidate content:
+The current Advanced stats dropdown contains match stats and timeline charts. Before expanding it into a separate screen, decide which additional metrics belong there and how they should be grouped. Candidate content:
 
 - Gold difference against the opposing role at 10 and 15 minutes
 - Gold, damage, CS, and XP timeline charts
