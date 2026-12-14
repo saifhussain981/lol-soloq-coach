@@ -8,7 +8,7 @@ This roadmap covers the next improvements to the local ranked solo/duo post-matc
 - K/D/A, gold earned, CS/min, vision score, role, local match date/time, and champion portrait
 - Role-aware farm and vision prompts
 - Match-V5 timeline context, including approximate gold difference against the opposing player in the same role at 10 and 15 minutes
-- A prompt when the player dies shortly before the enemy takes a major neutral objective
+- A prompt when the player dies within 60 seconds before the enemy takes a major neutral objective
 - A per-match endgame scoreboard for both teams, including champion portraits, role icons, item builds, K/D/A, CS, gold, damage, and vision score
 - Separate Review prompts and Advanced stats dropdowns, with timeline charts under Advanced stats
 - Backend modules grouped under `services/` and `coaching/`
@@ -19,8 +19,8 @@ This roadmap covers the next improvements to the local ranked solo/duo post-matc
 - Timeline chart views are implemented for gold, champion damage, CS, and XP, with markers for major objectives.
 - Forest, Light Analyst, and Dark Studio themes are available in the UI; the selected theme is saved in the browser.
 - League position SVGs are used for role icons in scoreboard rows and Advanced stats; they currently load from CommunityDragon and require an internet connection.
-- The 10/15 minute gold-versus-role stats are currently on match cards, but are planned for a future Advanced Info view once its contents are defined.
-- Real-match timeline and prompt review is still pending. Check the chart values and event markers on several recent matches before tuning coaching thresholds.
+- The 10/15 minute gold-versus-role stats are in the Advanced stats dropdown. A dedicated Advanced Info screen can be considered if the section grows.
+- Real-match timeline and prompt review is the next validation step. Check chart values and event markers across several roles before tuning coaching thresholds.
 
 ## 1. Review timeline accuracy
 
@@ -28,7 +28,7 @@ Use several recent matches, including different roles and games with objective f
 
 - Whether the 10 and 15 minute gold comparisons match the nearest available timeline frame and the correct opposing role
 - Whether unavailable comparisons are clearly shown instead of guessed
-- Whether the objective prompt only appears when the death precedes an enemy objective take within the documented 90 second window
+- Whether the objective prompt only appears when the death precedes an enemy objective take within the 60 second window
 - Whether frame timestamps and event markers line up with the match timeline
 
 Record examples where a prompt feels misleading and adjust the rules from evidence. Riot's [Match-V5 reference](https://developer.riotgames.com/apis#match-v5/GET_getTimeline) describes the timeline endpoint and data shape.

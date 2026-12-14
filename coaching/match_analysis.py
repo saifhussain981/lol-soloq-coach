@@ -116,14 +116,14 @@ def death_before_enemy_objective_prompt(timeline: dict, player: dict) -> str | N
             continue
         nearby_deaths = [
             death for death in deaths
-            if death.get("timestamp") is not None and 0 <= timestamp - death["timestamp"] <= 90_000
+            if death.get("timestamp") is not None and 0 <= timestamp - death["timestamp"] <= 60_000
         ]
         if nearby_deaths:
             death = max(nearby_deaths, key=lambda event: event["timestamp"])
             seconds = round((timestamp - death["timestamp"]) / 1000)
             minute = round(timestamp / 60_000)
             objective_name = objective_names[objective["monsterType"]]
-            return f"You died {seconds}s before the enemy secured {objective_name} around minute {minute}. Review whether your death or reset left your team without a contest."
+            return f"You died {seconds}s before the enemy secured {objective_name} around minute {minute}. Review whether you could have stayed alive to help contest it."
     return None
 
 
