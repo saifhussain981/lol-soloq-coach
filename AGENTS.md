@@ -8,6 +8,13 @@
 - Inspect the relevant code before changing it. Keep documentation accurate when behavior or setup changes.
 - Do not add or run tests unless the user asks for testing or verification.
 
+## Git workflow
+
+- For now, keep work on the local `main` branch; do not create branches or pull requests unless the user asks.
+- Never push code to remote `main` without the user's explicit approval.
+- Never merge a branch or pull request without the user's explicit approval.
+- Local edits and commits do not authorize a push or merge; ask before either remote action.
+
 ## Project context
 
 - This is a local post-match coach for League of Legends Summoner's Rift ranked solo/duo (queue 420).
