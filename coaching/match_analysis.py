@@ -9,16 +9,19 @@ def participant_role(participant: dict) -> str:
     return "UNKNOWN"
 
 
-def timeline_gold_differences(timeline: dict, participants: list[dict], player: dict) -> dict:
-    player_id = player.get("participantId")
-    player_team = player.get("teamId")
+def opposing_role_player(participants: list[dict], player: dict) -> dict | None:
     role = participant_role(player)
-    opponent = next((
+    return next((
         participant for participant in participants
-        if participant.get("teamId") != player_team
+        if participant.get("teamId") != player.get("teamId")
         and role != "UNKNOWN"
         and participant_role(participant) == role
     ), None)
+
+
+def timeline_gold_differences(timeline: dict, participants: list[dict], player: dict) -> dict:
+    player_id = player.get("participantId")
+    opponent = opposing_role_player(participants, player)
     if player_id is None or opponent is None:
         return {"gold_diff_10": None, "gold_diff_10_at": None, "gold_diff_15": None, "gold_diff_15_at": None}
 
@@ -45,6 +48,42 @@ def timeline_gold_differences(timeline: dict, participants: list[dict], player: 
     gold_10, at_10 = difference_near(10)
     gold_15, at_15 = difference_near(15)
     return {"gold_diff_10": gold_10, "gold_diff_10_at": at_10, "gold_diff_15": gold_15, "gold_diff_15_at": at_15}
+
+
+def timeline_chart_data(timeline: dict, participants: list[dict], player: dict) -> dict:
+    player_id = player.get("participantId")
+    player_team = player.get("teamId")
+    opponent = opposing_role_player(participants, player)
+    series = []
+    objectives = []
+    objective_names = {"DRAGON": "Dragon", "BARON_NASHOR": "Baron", "RIFTHERALD": "Rift Herald", "HORDE": "Void Grubs"}
+
+    for frame in (timeline.get("info") or {}).get("frames", []):
+        timestamp = frame.get("timestamp")
+        if not isinstance(timestamp, (int, float)):
+            continue
+        frames = frame.get("participantFrames") or {}
+        point = {"minute": round(timestamp / 60_000, 2)}
+        for label, participant_id in (("player", player_id), ("opponent", opponent.get("participantId") if opponent else None)):
+            participant_frame = frames.get(str(participant_id), {}) if participant_id is not None else {}
+            damage = participant_frame.get("damageStats") or {}
+            lane_cs = participant_frame.get("minionsKilled")
+            jungle_cs = participant_frame.get("jungleMinionsKilled")
+            point[f"{label}_gold"] = participant_frame.get("totalGold")
+            point[f"{label}_damage"] = damage.get("totalDamageDoneToChampions")
+            point[f"{label}_cs"] = lane_cs + jungle_cs if lane_cs is not None and jungle_cs is not None else None
+            point[f"{label}_xp"] = participant_frame.get("xp")
+        series.append(point)
+
+        for event in frame.get("events") or []:
+            name = objective_names.get(event.get("monsterType"))
+            if event.get("type") == "ELITE_MONSTER_KILL" and name and event.get("killerTeamId") is not None:
+                objectives.append({
+                    "minute": round(event.get("timestamp", timestamp) / 60_000, 2),
+                    "name": name,
+                    "side": "player" if event["killerTeamId"] == player_team else "enemy",
+                })
+    return {"series": series, "objectives": objectives, "opponent_champion": opponent.get("championName") if opponent else None}
 
 
 def death_before_enemy_objective_prompt(timeline: dict, player: dict) -> str | None:
@@ -138,6 +177,7 @@ def build_match_stats(match: dict, timeline: dict, puuid: str) -> dict | None:
     minutes = max(info.get("gameDuration", 0) / 60, 1)
     team_kills = sum(p["kills"] for p in info["participants"] if p["teamId"] == participant["teamId"])
     cs = participant.get("totalMinionsKilled", 0) + participant.get("neutralMinionsKilled", 0)
+    opponent = opposing_role_player(info["participants"], participant)
     stats = {
         "match_id": match.get("metadata", {}).get("matchId"),
         "champion": participant.get("championName", "Unknown"),
@@ -148,6 +188,9 @@ def build_match_stats(match: dict, timeline: dict, puuid: str) -> dict | None:
         "deaths": participant.get("deaths", 0),
         "assists": participant.get("assists", 0),
         "gold_earned": participant.get("goldEarned", 0),
+        "damage_to_champions": participant.get("totalDamageDealtToChampions"),
+        "opponent_damage_to_champions": opponent.get("totalDamageDealtToChampions") if opponent else None,
+        "opponent_champion": opponent.get("championName") if opponent else None,
         "cs": cs,
         "cs_per_min": round(cs / minutes, 1),
         "vision_score": participant.get("visionScore", 0),
@@ -156,6 +199,7 @@ def build_match_stats(match: dict, timeline: dict, puuid: str) -> dict | None:
         "game_start": info.get("gameStartTimestamp"),
     }
     stats.update(timeline_gold_differences(timeline, info["participants"], participant))
+    stats["timeline_chart"] = timeline_chart_data(timeline, info["participants"], participant)
     stats["objective_death_prompt"] = death_before_enemy_objective_prompt(timeline, participant)
     stats["coaching"] = coaching_prompts(stats)
     return stats

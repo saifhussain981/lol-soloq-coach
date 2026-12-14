@@ -8,7 +8,10 @@ A small local prototype for Summoner's Rift ranked solo/duo (queue 420). It look
 - `services/match_service.py` coordinates account, match, and timeline lookups.
 - `services/riot_api.py` handles Riot routing, the local API key, HTTP requests, and API errors.
 - `coaching/match_analysis.py` turns match and timeline data into stats and coaching prompts.
-- `static/` contains the browser UI and styling.
+- `static/app.js` handles match lookup and status messages.
+- `static/match-cards.js` renders matches and handles chart selection.
+- `static/charts.js` renders timeline charts; `static/theme.js` handles theme selection; `static/formatters.js` contains shared display formatting.
+- `static/styles.css` contains the layout, chart styling, and selectable themes.
 
 ## Current scope
 
@@ -16,6 +19,8 @@ A small local prototype for Summoner's Rift ranked solo/duo (queue 420). It look
 - Recent ranked solo/duo match history
 - KDA, result, champion portrait, role, local match date/time, gold earned, CS, CS/minute, vision score, and match length
 - Timeline gold difference against the opposing player in the same role at approximately 10 and 15 minutes
+- Per-match timeline charts for gold, champion damage, CS, and XP, with major objective markers
+- Three selectable visual themes: Forest, Light Analyst, and Dark Studio
 - Starter coaching prompts based on observable stats and timeline events, with farm targets adapted for lane and jungle roles and omitted for support
 - API key stays on the local backend in `.env`; it is never sent to the browser
 
